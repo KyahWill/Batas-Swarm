@@ -221,7 +221,7 @@ Two rules:
 
 ## Vector store
 
-The vector store is a separate logical component (**AnalyticDB for PostgreSQL** with vector capability, per [08](../cloud/08-cloud-architecture.md)). It indexes corpus chunks with metadata:
+The vector store is a separate logical component (**Tablestore SearchIndex** with KNN vector fields, per [08](../cloud/08-cloud-architecture.md) and [ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md)). It indexes corpus chunks with metadata:
 
 | Field | Purpose |
 |---|---|

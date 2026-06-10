@@ -64,6 +64,8 @@ If you have an hour, read everything in numerical order.
 | [`decisions/adr-0004-tablestore-for-durable-ledger.md`](decisions/adr-0004-tablestore-for-durable-ledger.md) | Tablestore over RDS PostgreSQL for the durable ledger. |
 | [`decisions/adr-0005-mcp-as-tool-boundary.md`](decisions/adr-0005-mcp-as-tool-boundary.md) | MCP as the agent-tool transport, internal and external. |
 | [`decisions/adr-0006-drop-and-flag-arbiter-rule.md`](decisions/adr-0006-drop-and-flag-arbiter-rule.md) | CEO-as-arbiter with deterministic drop-and-flag on dispute. |
+| [`decisions/adr-0007-pay-per-use-cost-posture.md`](decisions/adr-0007-pay-per-use-cost-posture.md) | Pay-per-use service selections (Tablestore vectors, Tair serverless, EIP, classic API Gateway), two environments, $40 Alibaba-side budget envelope. |
+| [`decisions/adr-0008-dispatcher-as-code.md`](decisions/adr-0008-dispatcher-as-code.md) | Dispatcher as deterministic routing code, not a model-backed agent. |
 
 ## Two centerpiece dynamics
 
@@ -90,8 +92,8 @@ Every legal claim a specialist makes is held until the Citation Verifier signs o
 Design documentation: **complete**.
 
 - 13 design docs across foundation / software / cloud / evaluation / compliance.
-- 6 ADRs covering the locked decisions.
-- Locked-in answers: MIT license; pursue LawPhil and SC E-Library terms in parallel with implementation; AnalyticDB-PG vector store; 7-day session retention; recommended daily ceiling $2.00 / $1.50 soft (pending pricing verification); `code.exec_python` retained for v1 with future web-search tools to land as separate egress-allowed predefined tools; OSS bucket `documents` in Singapore (`ap-southeast-1`); single Alibaba Cloud account with per-environment VPCs and tag-based RAM.
+- 8 ADRs covering the locked decisions.
+- Locked-in answers: MIT license; pursue LawPhil and SC E-Library terms in parallel with implementation; Tablestore SearchIndex vector store (ADR 0007, superseding AnalyticDB-PG); two cloud environments (`dev`/`prod`) under a $40 Alibaba-side budget envelope (ADR 0007); Dispatcher as deterministic routing code (ADR 0008); 7-day session retention; recommended daily ceiling $2.00 / $1.50 soft (pending pricing verification); `code.exec_python` retained for v1 with future web-search tools to land as separate egress-allowed predefined tools; OSS bucket `documents` in Singapore (`ap-southeast-1`); single Alibaba Cloud account with per-environment VPCs and tag-based RAM.
 - ~60 `TODO(...)` items left for the implementation session, grouped into: corpus verification, model id pinning, Alibaba Cloud feature confirmations, numeric defaults, and submission artifacts.
 
 Implementation: not started. Application code, IaC, and the eval dataset land in subsequent sessions and live outside this `docs/` tree.

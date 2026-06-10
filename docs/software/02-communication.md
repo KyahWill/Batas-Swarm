@@ -261,7 +261,7 @@ sequenceDiagram
     Y->>C: synth.final
 ```
 
-The handoff event is published on `session.governance` and recorded in the durable ledger so observability can render the topology change. The Dispatcher's routing table is a snapshot of the catalog plus the in-flight issue assignments; the Dispatcher does not learn or decide — it is a routing function.
+The handoff event is published on `session.governance` and recorded in the durable ledger so observability can render the topology change. The Dispatcher's routing table is a snapshot of the catalog plus the in-flight issue assignments; the Dispatcher does not learn or decide — it is a routing function, implemented as deterministic code rather than a model-backed agent ([ADR 0008](../decisions/adr-0008-dispatcher-as-code.md)).
 
 ### Why this is not premature optimization
 

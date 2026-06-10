@@ -14,7 +14,7 @@ Batas Swarm compresses that first hour into a self-serve interaction and hands t
 
 ## What is in this repo today
 
-- **`docs/`** — full design documentation. 13 design docs across foundation / software architecture / cloud architecture / evaluation / compliance, plus 6 ADRs covering the locked decisions. Start at [`docs/README.md`](docs/README.md).
+- **`docs/`** — full design documentation. 13 design docs across foundation / software architecture / cloud architecture / evaluation / compliance, plus 8 ADRs covering the locked decisions. Start at [`docs/README.md`](docs/README.md).
 - **`apps/`** — application code (empty; lands in the implementation session).
 - **`devops/`** — IaC and deployment scaffolding (empty; lands in the implementation session).
 - **`data/`** — Data for the Eval harness Phase (empty; lands in the implementation session).
@@ -53,7 +53,7 @@ Out-of-scope inquiries get a graceful "outside current coverage" response with t
 ## Cloud and inference
 
 - **Qwen Cloud** — all model inference. Three tiers (`high` / `mid` / `fast`) pinned per session for replayability.
-- **Alibaba Cloud** — orchestrator runtime (SAE), sandboxed tools and MCP servers (Function Compute), pub/sub bus (RocketMQ), working memory (Redis/Tair), durable ledger (Tablestore), object storage (OSS), vector store, secrets (KMS), observability (SLS / CloudMonitor / ARMS), API Gateway, VPC.
+- **Alibaba Cloud** — orchestrator runtime (SAE), sandboxed tools and MCP servers (Function Compute), pub/sub bus (RocketMQ), working memory (Tair serverless KV), durable ledger + corpus vector index (Tablestore), object storage (OSS), secrets (KMS), observability (SLS / CloudMonitor / ARMS), API Gateway, VPC.
 
 See [`docs/cloud/08-cloud-architecture.md`](docs/cloud/08-cloud-architecture.md) and [`docs/decisions/adr-0002-qwen-cloud-and-alibaba-cloud-split.md`](docs/decisions/adr-0002-qwen-cloud-and-alibaba-cloud-split.md).
 
@@ -88,7 +88,7 @@ Headline metrics: citation accuracy, issue-spotting recall, computation correctn
 
 ## Status
 
-- Design documentation: **complete** (13 docs + 6 ADRs).
+- Design documentation: **complete** (13 docs + 8 ADRs).
 - Application code: **not started**.
 - Eval dataset: **not started**.
 - IaC: **not started**.

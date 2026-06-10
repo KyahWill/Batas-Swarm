@@ -22,7 +22,7 @@ Batas Swarm has six agent **kinds**. Most are singletons per session; specialist
 |---|---|---|---|
 | **Intake Interviewer** | 1 | mid | Multi-turn fact extraction in EN/FIL/Taglish until the matter is legally sufficient. |
 | **CEO / Triage** | 1 (bootstrap), then hands routing off | high | Decompose intake into legal issues; consult catalog, spawn specialists, manage budget. |
-| **Dispatcher** | 0 or 1 (steady state) | fast | Created by the CEO to subscribe to bus topics and route by specialty. See [02 — Communication](02-communication.md). |
+| **Dispatcher** | 0 or 1 (steady state) | — (deterministic code, no model; [ADR 0008](../decisions/adr-0008-dispatcher-as-code.md)) | Created by the CEO to subscribe to bus topics and route by specialty. See [02 — Communication](02-communication.md). |
 | **Specialist** | N (one per issue) | high | Answer one issue grounded in retrieved corpus text. Examples: Labor Specialist, Consumer Specialist. |
 | **Citation Verifier** | 1 | high | Adversarially challenge specialist claims via independent re-retrieval and re-computation. |
 | **Synthesizer** | 1 | mid | Assemble verified findings into plain-language answer + lawyer-ready case summary + referral block. |

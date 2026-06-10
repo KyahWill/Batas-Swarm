@@ -26,18 +26,18 @@ The table below is the canonical mapping. Items marked `TODO(verify-docs)` are d
 | Orchestrator runtime (CEO loop, Intake, Synthesizer, Dispatcher, Agent Generator host) | **Serverless App Engine (SAE)** for v1; **Container Service for Kubernetes (ACK)** as the fallback | Long-lived processes, stateful in-memory per session, horizontal scaling. SAE chosen for less ops overhead; see [ADR 0001](../decisions/adr-0001-custom-agent-framework.md) and [Trade-off: SAE vs ACK vs FC](#trade-off-sae-vs-ack-vs-fc). `TODO(verify-docs)`: SAE health-check, blue/green, and per-process concurrency model. |
 | Sandboxed tool runs (predefined `compute.*`, `code.exec_python`) | **Function Compute** | Per-invocation isolation, timeout/memory caps, dedicated least-privilege RAM role per function, no egress. See [09](09-security-isolation.md). |
 | MCP servers (retrieval + compute) | **Function Compute** behind API Gateway | Stateless HTTPS handlers. Retrieval server reads OSS + vector store. Compute server provisions sandboxes. |
-| API Gateway (user-facing chat endpoint + public MCP) | **API Gateway** | TLS termination, request routing, rate limits, key auth for the public MCP. |
+| API Gateway (user-facing chat endpoint + public MCP) | **API Gateway (classic shared edition)** | TLS termination, request routing, rate limits, key auth for the public MCP. Classic shared edition is pay-per-call; the instance-billed Cloud-native API Gateway is rejected for v1 ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md)). |
 | Pub/sub message bus | **ApsaraMQ for RocketMQ** | Per-key ordering, DLQ. **Simple Message Queue (SMQ)** noted as a lighter alternative for very simple deployments. `TODO(verify-docs)`: tag/property filtering for `session_id` and `correlation_id` subscriptions. |
-| Working memory (blackboard, dedup, budget counters) | **ApsaraDB for Redis (Tair)** | Single-digit-ms reads, TTL, atomic INCR. Standard config (no enterprise tier required for v1). |
+| Working memory (blackboard, dedup, budget counters) | **Tair serverless KV** | Single-digit-ms reads, TTL, atomic INCR. Serverless KV in Singapore, billed per WCU/RCU + storage ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md), incl. `TODO(verify-units)`). Dev uses Docker Redis. |
 | Durable ledger (`session_records`, `issue_ledger`, `agent_catalog`, `verification_traces`, `message_log`) | **Tablestore** primary; **ApsaraDB RDS (PostgreSQL)** fallback | Tablestore for low-ops, schema-flexible row store with strong primary-key reads. RDS PostgreSQL with `pgvector` is the fallback if we want SQL queryability for evaluation, at higher ops cost. See [Trade-off: Tablestore vs RDS](#trade-off-tablestore-vs-rds). `TODO(verify-docs)`: Tablestore conditional update for monotonic status transitions. |
-| Vector store (corpus index) | **AnalyticDB for PostgreSQL** with vector capability | Decided. Colocates with PostgreSQL queryability for ingestion-time spot checks; OpenSearch Vector retained only as a documented fallback if AnalyticDB-PG vector performance disappoints at corpus build time. |
+| Vector store (corpus index) | **Tablestore SearchIndex (KNN vector fields)** | Decided in [ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md), superseding the earlier AnalyticDB-PG pick: the corpus is small enough that a dedicated, capacity-billed vector database is not justified; vectors colocate with the ledger store at pay-per-use rates. AnalyticDB for PostgreSQL is the documented fallback if SearchIndex KNN disappoints at corpus build time. `TODO(verify-docs)`: KNN availability and limits in `ap-southeast-1`. |
 | Object storage (corpus, per-session artifacts, tool run blobs) | **OSS** | Versioned prefix layout from [03](../software/03-shared-memory.md). Lifecycle rules implement the retention policy. |
 | Registry/config (schemas, runtime config, feature flags) | **Repo-resident YAML** for v1; **Nacos** noted as upgrade path | Keep it simple; the schema registry doesn't need its own service yet. |
 | Secrets | **KMS** + **Secrets Manager** (or Parameter Store-equivalent) | Qwen Cloud API key, any external integration tokens. No long-lived AccessKeys handed to sandboxes. |
 | Logs | **SLS (Log Service)** | All processes log JSON lines; structured queries for ad-hoc and dashboards. |
 | Metrics | **CloudMonitor** | Service-level metrics + custom application metrics. |
-| Distributed tracing | **ARMS** application monitoring | Spans across SAE → FC → Redis/Tablestore/OSS/Qwen. |
-| Networking | **VPC** + **security groups** + **VSwitches** | Tool subnets have egress denied; orchestrator subnet has egress only to Qwen Cloud and Alibaba services. |
+| Distributed tracing | **ARMS** application monitoring | Spans across SAE → FC → Redis/Tablestore/OSS/Qwen. Retained with a ≤$15/month cost watch ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md)); SLS `trace_id` reconstruction is the drop-to fallback. |
+| Networking | **VPC** + **security groups** + **VSwitches** | Tool subnets have egress denied; orchestrator subnet has egress only to Qwen Cloud and Alibaba services. Internet egress to Qwen Cloud via **pay-by-traffic EIP**, not NAT Gateway ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md)). |
 | IaC | **Terraform** with the Alibaba Cloud provider | Single source of truth for what is deployed. `TODO(iac-skeleton)`: a minimal `terraform/` skeleton lands during implementation, not in this session. |
 
 ### Why not Function Compute for the orchestrator
@@ -227,7 +227,7 @@ This is a hackathon submission, not a production service. We size for the demo a
 | Redis | smallest persistent-capable instance | Vertical bump if blackboard contention shows in CloudMonitor. |
 | Tablestore | reserved capacity for predictable hackathon load | On-demand if traffic spikes. |
 | RocketMQ | single small instance | One topic group; partitions per topic per `TODO(verify-docs)`. |
-| Vector store | smallest tier that fits the corpus | Re-evaluate if corpus grows beyond v1. |
+| Vector search (Tablestore SearchIndex) | pay-per-use | Re-evaluate (AnalyticDB-PG fallback) if corpus grows beyond v1. |
 | OSS | pay-per-use | N/A. |
 | Qwen Cloud | governed by credit | Per-session and per-day budget caps in runtime config; CEO degrades when hit. |
 
@@ -235,15 +235,15 @@ The eval harness ([11](../evaluation/11-eval-harness.md)) is the largest cost co
 
 ## Cost posture under $40 voucher
 
-The voucher applies to Qwen Cloud, not Alibaba Cloud. Alibaba Cloud cost is paid separately; we keep it small with:
+The voucher applies to Qwen Cloud, not Alibaba Cloud. Alibaba Cloud cost is paid separately, with a hard envelope of **USD 40 for the hackathon window** ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md), which carries the line-item budget and the SAE CU pricing derivation). We stay inside it with:
 
-- Serverless wherever possible (FC, OSS, Tablestore on-demand if traffic is low).
+- Serverless / pay-per-use everywhere it exists (FC, OSS, Tablestore, RocketMQ serverless, Tair serverless KV, classic API Gateway).
 - No idle GPU; no GPU at all.
-- SAE on the smallest instance class that runs the orchestrator cleanly.
-- Redis at the smallest persistent-capable instance.
-- One environment for the demo, one for development; both small.
+- SAE at 0.5 vCPU / 1 GiB for the prod orchestrator (~$21–23/month always-on at Singapore CU rates); stop-on-idle as the recovery lever.
+- No NAT Gateway — pay-by-traffic EIP for Qwen egress.
+- Two environments ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md) D6): `dev` runs in Docker locally; only `prod` carries always-on cloud cost.
 
-`TODO(cost-tracking)`: turn on cost alerts at the account level so we see overruns within hours, not days. Numbers not pinned here because pricing is version-sensitive.
+Cost alerts at the account level are the **first deployed artifacts** (resolves `TODO(cost-tracking)`), so overruns surface within hours, not days.
 
 Qwen Cloud cost is governed by the per-session token budget cap from [01](../software/01-agentic-system.md). Three further controls.
 
@@ -280,7 +280,7 @@ Eval set v1 is **30 items** (decided), full 30×3 run ~$8. This allows one early
 
 ### Tier mapping mutability
 
-The development environment may run `mid` everywhere for cost; the demo and eval environments use the production tier mapping above. The eval harness records the mapping each run used in `session_record.model_tier_mapping`.
+The development environment may run `mid` everywhere for cost; `prod` (which hosts both eval runs and the demo) uses the production tier mapping above. The eval harness records the mapping each run used in `session_record.model_tier_mapping`.
 
 ## Proof-of-deployment file (submission requirement)
 
@@ -301,15 +301,14 @@ Secondary candidates (also useful to surface in the README):
 
 ## Environments
 
-Three environments, all minimal:
+Two environments ([ADR 0007](../decisions/adr-0007-pay-per-use-cost-posture.md) D6):
 
-| Env | Purpose | Differences from prod |
+| Env | Purpose | Shape |
 |---|---|---|
-| `dev` | Local-ish iteration | Tier mapping `mid` everywhere; smaller Redis; FC may be skipped for some tools (in-process handler instead). |
-| `eval` | Eval harness runs | Same tier mapping as `demo`; isolated bus topic prefix; separate OSS prefix; separate Tablestore tables or partitions. |
-| `demo` | The submission target | Production tier mapping; cost alerts at lowest thresholds. |
+| `dev` | Local iteration | App, Redis, and Apache RocketMQ in Docker; shared pay-per-use cloud services (Tablestore, OSS) under `dev/` prefixes and table namespaces. Tier mapping `mid` everywhere; FC may be skipped for some tools (in-process handler instead). |
+| `prod` | Eval runs **and** the submission demo | Full managed stack (SAE, Tair serverless, ApsaraMQ, Tablestore, OSS, FC, API Gateway). Production tier mapping; cost alerts at lowest thresholds. Eval runs are isolated by bus topic prefix, OSS prefix, and Tablestore namespace — not by a third environment. |
 
-The three share an IaC definition with environment-scoped variables. **Decision: single Alibaba Cloud account with per-environment VPCs and tag-based RAM policies.** RAM policies use environment tags (`env=dev|eval|demo`) as conditions; cross-environment access is denied at the policy layer. The simpler operational model fits the hackathon scale; separate accounts via Resource Directory remain a documented upgrade path post-submission.
+The two share an IaC definition with environment-scoped variables. **Decision: single Alibaba Cloud account with per-environment VPCs and tag-based RAM policies.** RAM policies use environment tags (`env=dev|prod`) as conditions; cross-environment access is denied at the policy layer. The simpler operational model fits the hackathon scale; separate accounts via Resource Directory remain a documented upgrade path post-submission.
 
 ## Failure isolation across services
 

@@ -95,7 +95,7 @@ Both are high-volume areas where ordinary Filipinos hit legal walls. Out-of-scop
 | **Specialist** | A subject-matter agent (for example Labor Law Specialist) answering a single issue from the corpus. |
 | **Citation Verifier** | An adversarial agent that challenges legal claims by re-retrieving from the corpus and re-running computations. |
 | **Synthesizer** | The agent that assembles verified findings into the user-facing artifacts. |
-| **Dispatcher** | A steady-state routing agent created by the CEO to subscribe to message-bus topics directly. |
+| **Dispatcher** | A steady-state routing identity created by the CEO to subscribe to message-bus topics directly. Deterministic routing code, not a model-backed agent (ADR 0008). |
 | **Sandboxed Tool Run** | An isolated execution of either a predefined tool or arbitrary per-task code, with timeout, memory, RAM-role, and egress limits. |
 | **MCP server** | A Model Context Protocol server exposing the system's tools so external agents and clients can consume them. |
 | **Qwen Cloud Skills** | Qwen Cloud's skill-packaging mechanism. Treated as a complementary distribution of the tool surface. Verification `TODO(skills-verification)`. |

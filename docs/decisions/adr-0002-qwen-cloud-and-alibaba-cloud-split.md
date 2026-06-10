@@ -71,7 +71,7 @@ The two requirements together imply a split: Qwen Cloud is where models run; Ali
 Concretely:
 
 - **Qwen Cloud** — high / mid / fast tiers, embedding model, all model inference. Per-session model id pin recorded in `session_record.model_tier_mapping`.
-- **Alibaba Cloud** — SAE for the orchestrator, Function Compute for sandboxes and MCP servers, ApsaraMQ for RocketMQ, Redis/Tair for working memory, Tablestore for the durable ledger, OSS for objects, AnalyticDB for PostgreSQL with vector capability for the vector store, KMS + Secrets Manager, SLS + CloudMonitor + ARMS, API Gateway, VPC.
+- **Alibaba Cloud** — SAE for the orchestrator, Function Compute for sandboxes and MCP servers, ApsaraMQ for RocketMQ, Tair serverless KV for working memory, Tablestore for the durable ledger and the corpus vector index (see [ADR 0007](adr-0007-pay-per-use-cost-posture.md)), OSS for objects, KMS + Secrets Manager, SLS + CloudMonitor + ARMS, API Gateway, VPC.
 
 ## Consequences
 
