@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orchestrator</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body data-page="index">
+    <div class="page-shell landing-shell">
+      <header class="topbar">
+        <a class="brand" href="/">Orchestrator</a>
+        <nav class="topbar-actions">
+          <a class="link-chip" href="/signin">Sign in</a>
+          <a class="button button-primary" href="/signup">Create account</a>
+        </nav>
+      </header>
+
+      <main class="landing-main">
+        <section class="hero card">
+          <div class="hero-copy">
+            <p class="eyebrow">Multi-agent coordination workspace</p>
+            <h1>Plan, route, and chat with your operators in one place.</h1>
+            <p class="hero-text">
+              This scaffold now includes a local mock authentication flow and a
+              protected chat workspace so you can keep building before wiring
+              Tablestore.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="/signup">Start free</a>
+              <a class="button button-secondary" href="/signin">I already have an account</a>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="status-row">
+              <span class="status-dot"></span>
+              <span>Prototype mode</span>
+            </div>
+            <div class="metric-grid">
+              <article>
+                <strong>4</strong>
+                <span>Core screens</span>
+              </article>
+              <article>
+                <strong>Local</strong>
+                <span>Mock auth</span>
+              </article>
+              <article>
+                <strong>Ready</strong>
+                <span>Tablestore swap</span>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="feature-grid">
+          <article class="card feature-card">
+            <p class="feature-label">Landing</p>
+            <h2>Fast orientation</h2>
+            <p>Entry page explains the product and routes users into auth or straight back to chat.</p>
+          </article>
+          <article class="card feature-card">
+            <p class="feature-label">Auth</p>
+            <h2>Mock accounts</h2>
+            <p>Users are stored in browser localStorage for now, with a clean replacement seam for backend auth later.</p>
+          </article>
+          <article class="card feature-card">
+            <p class="feature-label">Workspace</p>
+            <h2>Protected chat</h2>
+            <p>Chat requires a signed-in user, persists messages locally, and exposes clear logout behavior.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

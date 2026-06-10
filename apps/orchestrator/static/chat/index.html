@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat | Orchestrator</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body data-page="chat">
+    <div class="page-shell chat-shell">
+      <aside class="chat-sidebar card">
+        <a class="brand" href="/">Orchestrator</a>
+        <div class="sidebar-block">
+          <p class="sidebar-label">Workspace</p>
+          <h1>Ops Chat</h1>
+          <p>Mock authenticated chat for prototyping orchestration flows.</p>
+        </div>
+        <div class="sidebar-block">
+          <p class="sidebar-label">Quick prompts</p>
+          <div class="prompt-list">
+            <button class="prompt-chip" type="button" data-prompt="Summarize today's priorities for the operator team.">
+              Summarize priorities
+            </button>
+            <button class="prompt-chip" type="button" data-prompt="Draft a handoff message for the next shift.">
+              Draft a handoff
+            </button>
+            <button class="prompt-chip" type="button" data-prompt="List risks that should block deployment today.">
+              Surface risks
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-block sidebar-user">
+          <p class="sidebar-label">Signed in as</p>
+          <strong id="chat-user-name">User</strong>
+          <span id="chat-user-email"></span>
+          <button id="logout-button" class="button button-secondary button-block" type="button">Log out</button>
+        </div>
+      </aside>
+
+      <main class="chat-main card">
+        <header class="chat-header">
+          <div>
+            <p class="eyebrow">Protected route</p>
+            <h2>Session workspace</h2>
+          </div>
+          <span class="chat-badge">Prototype auth enabled</span>
+        </header>
+
+        <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
+
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-input">Message</label>
+          <textarea
+            id="chat-input"
+            name="message"
+            rows="1"
+            maxlength="1000"
+            placeholder="Ask for a plan, status summary, or coordination draft..."
+            required
+          ></textarea>
+          <button class="button button-primary" type="submit">Send</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

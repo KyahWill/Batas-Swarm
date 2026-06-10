@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv-cache/
+
+# Secrets / local config
+.env
+.env.local
+
+# OS
+.DS_Store
