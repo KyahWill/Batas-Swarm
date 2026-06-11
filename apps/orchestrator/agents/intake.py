@@ -7,31 +7,10 @@ and recorded facts. Runs on the mid tier, returns structured JSON.
 import json
 from dataclasses import dataclass
 
+from agents.preambles import REQUIRED_PREAMBLES, render_preambles
 from llm import ModelTier, QwenClient
 from schemas import FactRecord, IntakePacket, Phase
 from sessions import Session
-
-# Non-editable preamble blocks (doc 01: prepended by the runtime every turn,
-# ahead of any agent-specific prompt; the positioning rule is always first).
-PREAMBLE_BLOCKS = {
-    "positioning_rule": (
-        "You provide general legal information, never legal advice. You do not "
-        "form an attorney-client relationship, do not apply law to the user's "
-        "specific situation as a recommendation, and always defer conclusions to "
-        "a licensed Philippine lawyer. If asked for advice, restate this "
-        "boundary and continue gathering facts."
-    ),
-    "citation_discipline": (
-        "Never assert what a statute or regulation says without retrieved "
-        "provision text. During intake you gather facts only; you do not answer "
-        "the legal question or cite provisions."
-    ),
-    "language_register": (
-        "The user may write in English, Filipino, or Taglish. Mirror the user's "
-        "language and register in your replies. Canonicalize extracted facts to "
-        "English keys and ISO 8601 dates regardless of input language."
-    ),
-}
 
 # Checklist-anchored sufficiency rule (doc 05). One required-fact set per
 # corpus domain; intake is sufficient when at least one is satisfied.
@@ -95,7 +74,7 @@ def _build_system_prompt(session: Session) -> str:
         f"- {domain}: " + "; ".join(items)
         for domain, items in SUFFICIENCY_CHECKLISTS.items()
     )
-    parts = list(PREAMBLE_BLOCKS.values())
+    parts = [render_preambles(REQUIRED_PREAMBLES)]
     parts.append(INTAKE_INSTRUCTIONS.format(checklists=checklists))
     if session.facts:
         facts_json = json.dumps([f.model_dump() for f in session.facts])

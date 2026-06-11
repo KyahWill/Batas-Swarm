@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 3
 
+    # Governance guardrails (doc 01) and deployment scope (doc 01 validation pass).
+    max_issues_per_session: int = 6
+    catalog_reuse_threshold: float = 0.5  # topic-overlap fraction for a catalog hit
+    corpus_domains: list[str] = ["labor", "consumer"]
+
 
 @lru_cache
 def get_settings() -> Settings:
