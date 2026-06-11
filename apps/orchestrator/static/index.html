@@ -3,75 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Orchestrator</title>
+    <title>Orchestrator — Legal information assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/static/app.css" />
   </head>
   <body data-page="index">
-    <div class="page-shell landing-shell">
+    <div class="page-shell">
       <header class="topbar">
-        <a class="brand" href="/">Orchestrator</a>
+        <a class="brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v17" />
+            <path d="M4.5 6h15" />
+            <path d="M6 6l-3.2 6.5a3.6 3.6 0 0 0 6.4 0L6 6Z" />
+            <path d="M18 6l-3.2 6.5a3.6 3.6 0 0 0 6.4 0L18 6Z" />
+            <path d="M8 21h8" />
+          </svg>
+          <span>Orchestrator</span>
+        </a>
         <nav class="topbar-actions">
-          <a class="link-chip" href="/signin">Sign in</a>
-          <a class="button button-primary" href="/signup">Create account</a>
+          <a class="button button-primary" href="/chat">Start an inquiry</a>
         </nav>
       </header>
 
       <main class="landing-main">
-        <section class="hero card">
-          <div class="hero-copy">
-            <p class="eyebrow">Multi-agent coordination workspace</p>
-            <h1>Plan, route, and chat with your operators in one place.</h1>
-            <p class="hero-text">
-              This scaffold now includes a local mock authentication flow and a
-              protected chat workspace so you can keep building before wiring
-              Tablestore.
-            </p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="/signup">Start free</a>
-              <a class="button button-secondary" href="/signin">I already have an account</a>
-            </div>
+        <section class="hero">
+          <p class="eyebrow">Legal information assistant · Philippines</p>
+          <h1>Understand your labor or consumer issue, then bring it to a lawyer.</h1>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="hero-text">
+            Describe your situation in English, Filipino, or Taglish and get
+            plain-language legal information on Philippine labor and consumer
+            protection matters. You leave with a structured case summary you
+            can hand to a real lawyer.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary button-lg" href="/chat">Start an inquiry</a>
+            <span class="hero-note">Free · No sign-up needed</span>
           </div>
+        </section>
 
-          <div class="hero-panel">
-            <div class="status-row">
-              <span class="status-dot"></span>
-              <span>Prototype mode</span>
-            </div>
-            <div class="metric-grid">
-              <article>
-                <strong>4</strong>
-                <span>Core screens</span>
-              </article>
-              <article>
-                <strong>Local</strong>
-                <span>Mock auth</span>
-              </article>
-              <article>
-                <strong>Ready</strong>
-                <span>Tablestore swap</span>
-              </article>
-            </div>
+        <section class="trust-strip" aria-label="Privacy facts">
+          <div class="trust-item">
+            <strong>No account</strong>
+            <span>Nothing to sign up for</span>
+          </div>
+          <div class="trust-item">
+            <strong>Anonymous</strong>
+            <span>Sessions are not tied to you</span>
+          </div>
+          <div class="trust-item">
+            <strong>7-day retention</strong>
+            <span>Data is purged automatically</span>
           </div>
         </section>
 
         <section class="feature-grid">
-          <article class="card feature-card">
-            <p class="feature-label">Landing</p>
-            <h2>Fast orientation</h2>
-            <p>Entry page explains the product and routes users into auth or straight back to chat.</p>
+          <article class="feature-card">
+            <p class="feature-label">Intake</p>
+            <h2>Tell your story</h2>
+            <p>The assistant asks follow-up questions to understand the facts of your situation, in English, Filipino, or Taglish.</p>
           </article>
-          <article class="card feature-card">
-            <p class="feature-label">Auth</p>
-            <h2>Mock accounts</h2>
-            <p>Users are stored in browser localStorage for now, with a clean replacement seam for backend auth later.</p>
+          <article class="feature-card">
+            <p class="feature-label">Privacy</p>
+            <h2>Anonymous by design</h2>
+            <p>No account is created and no personal profile is stored. Session data is purged after the retention window.</p>
           </article>
-          <article class="card feature-card">
-            <p class="feature-label">Workspace</p>
-            <h2>Protected chat</h2>
-            <p>Chat requires a signed-in user, persists messages locally, and exposes clear logout behavior.</p>
+          <article class="feature-card">
+            <p class="feature-label">Outcome</p>
+            <h2>A summary for your lawyer</h2>
+            <p>Every inquiry ends with referral options (PAO, IBP) and a structured case summary you can take to qualified counsel.</p>
           </article>
         </section>
       </main>
+
+      <footer class="site-footer">
+        <p>
+          Orchestrator provides general legal information, not legal advice.
+          For advice on your specific case, consult a licensed lawyer — the
+          Public Attorney's Office (PAO) and IBP chapters offer free legal aid.
+        </p>
+      </footer>
     </div>
 
     <script src="/static/app.js"></script>

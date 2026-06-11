@@ -3,63 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chat | Orchestrator</title>
+    <title>Your inquiry — Orchestrator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/static/app.css" />
   </head>
   <body data-page="chat">
-    <div class="page-shell chat-shell">
-      <aside class="chat-sidebar card">
-        <a class="brand" href="/">Orchestrator</a>
-        <div class="sidebar-block">
-          <p class="sidebar-label">Workspace</p>
-          <h1>Ops Chat</h1>
-          <p>Mock authenticated chat for prototyping orchestration flows.</p>
+    <div class="chat-app">
+      <header class="chat-topbar">
+        <a class="brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v17" />
+            <path d="M4.5 6h15" />
+            <path d="M6 6l-3.2 6.5a3.6 3.6 0 0 0 6.4 0L6 6Z" />
+            <path d="M18 6l-3.2 6.5a3.6 3.6 0 0 0 6.4 0L18 6Z" />
+            <path d="M8 21h8" />
+          </svg>
+          <span>Orchestrator</span>
+        </a>
+        <div class="chat-topbar-actions">
+          <span class="chat-badge">Phase: intake</span>
+          <button id="new-inquiry-button" class="button button-ghost" type="button">New inquiry</button>
         </div>
-        <div class="sidebar-block">
-          <p class="sidebar-label">Quick prompts</p>
-          <div class="prompt-list">
-            <button class="prompt-chip" type="button" data-prompt="Summarize today's priorities for the operator team.">
-              Summarize priorities
-            </button>
-            <button class="prompt-chip" type="button" data-prompt="Draft a handoff message for the next shift.">
-              Draft a handoff
-            </button>
-            <button class="prompt-chip" type="button" data-prompt="List risks that should block deployment today.">
-              Surface risks
-            </button>
-          </div>
-        </div>
-        <div class="sidebar-block sidebar-user">
-          <p class="sidebar-label">Signed in as</p>
-          <strong id="chat-user-name">User</strong>
-          <span id="chat-user-email"></span>
-          <button id="logout-button" class="button button-secondary button-block" type="button">Log out</button>
-        </div>
-      </aside>
+      </header>
 
-      <main class="chat-main card">
-        <header class="chat-header">
-          <div>
-            <p class="eyebrow">Protected route</p>
-            <h2>Session workspace</h2>
-          </div>
-          <span class="chat-badge">Prototype auth enabled</span>
-        </header>
+      <p class="notice-bar">
+        General legal information on Philippine labor and consumer matters — not legal advice.
+      </p>
 
+      <main class="chat-column">
         <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
 
-        <form id="chat-form" class="chat-form">
-          <label class="sr-only" for="chat-input">Message</label>
-          <textarea
-            id="chat-input"
-            name="message"
-            rows="1"
-            maxlength="1000"
-            placeholder="Ask for a plan, status summary, or coordination draft..."
-            required
-          ></textarea>
-          <button class="button button-primary" type="submit">Send</button>
-        </form>
+        <div class="composer">
+          <div class="prompt-list" aria-label="Example questions">
+            <button class="prompt-chip" type="button" data-prompt="I was dismissed from my job without any notice or explanation. What does the law say about that?">
+              Dismissed without notice
+            </button>
+            <button class="prompt-chip" type="button" data-prompt="My employer has not paid my 13th month pay. What are my rights?">
+              Unpaid 13th month pay
+            </button>
+            <button class="prompt-chip" type="button" data-prompt="I bought a defective appliance and the store refuses to refund or replace it. What can I do?">
+              Defective purchase
+            </button>
+          </div>
+
+          <form id="chat-form" class="chat-form">
+            <label class="sr-only" for="chat-input">Message</label>
+            <textarea
+              id="chat-input"
+              name="message"
+              rows="1"
+              maxlength="1000"
+              placeholder="Describe your situation in English, Filipino, or Taglish..."
+              required
+            ></textarea>
+            <button class="button button-primary" type="submit">Send</button>
+          </form>
+
+          <p class="composer-note">
+            Anonymous session · stays on this device · purged after 7 days
+          </p>
+        </div>
       </main>
     </div>
 
