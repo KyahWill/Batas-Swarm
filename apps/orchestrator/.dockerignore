@@ -1,0 +1,12 @@
+# Never bake secrets into the image; compose injects .env at runtime.
+.env
+.env.local
+
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+README.md
+Dockerfile
+.dockerignore

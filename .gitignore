@@ -8,5 +8,9 @@ __pycache__/
 .env
 .env.local
 
+# Corporate root CAs for local Docker builds (env-specific, never committed)
+apps/orchestrator/certs/*
+!apps/orchestrator/certs/.gitkeep
+
 # OS
 .DS_Store

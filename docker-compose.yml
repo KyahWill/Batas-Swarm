@@ -1,0 +1,74 @@
+# Dev environment per doc 08 "Environments": app, Redis, and Apache RocketMQ
+# run in Docker; Tablestore and OSS stay as shared pay-per-use cloud services
+# under dev/ prefixes (no local emulators). Tair is stood in for by Redis and
+# ApsaraMQ by Apache RocketMQ, matching the prod services they map to.
+name: batas-swarm
+
+services:
+  orchestrator:
+    build: ./apps/orchestrator
+    ports:
+      - "8000:8000"
+    # Secrets (DASHSCOPE_API_KEY etc.) come from the app's local .env, which
+    # is .dockerignore'd out of the image and injected here at runtime.
+    env_file:
+      - path: ./apps/orchestrator/.env
+        required: false
+    environment:
+      # Forward-looking wiring for the dev stack; config.py reads these once
+      # the Redis/RocketMQ clients land (extra="ignore" until then).
+      REDIS_URL: redis://redis:6379/0
+      ROCKETMQ_NAMESRV: rocketmq-namesrv:9876
+      ROCKETMQ_PROXY: rocketmq-broker:8081
+    depends_on:
+      redis:
+        condition: service_healthy
+      rocketmq-broker:
+        condition: service_started
+    # For hot-reload against the local checkout, uncomment (the venv lives at
+    # /opt/venv in the image, so the bind mount does not shadow it):
+    # volumes:
+    #   - ./apps/orchestrator:/app
+    # command: fastapi dev main.py --host 0.0.0.0 --port 8000
+
+  # Working memory: blackboard, dedup sets, budget counters (doc 03).
+  # Stands in for Tair serverless KV; intentionally unpersisted — working
+  # memory is ephemeral by design (TTL'd keys, ledger is the record).
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Pub/sub bus (doc 02). Stands in for ApsaraMQ for RocketMQ.
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.2
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m -Xmn128m"
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.2
+    # --enable-proxy embeds the RocketMQ 5 gRPC proxy (port 8081), which the
+    # official Python client (rocketmq-clients) speaks.
+    command: sh mqbroker --enable-proxy -c /etc/rocketmq/broker.conf
+    environment:
+      NAMESRV_ADDR: rocketmq-namesrv:9876
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m -Xmn256m"
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "8081:8081"
+    # Store stays inside the container: dev bus data is disposable (same
+    # posture as Redis above), and a named volume lands root-owned while the
+    # image runs as uid 3000, which kills the broker on startup.
+    volumes:
+      - ./devops/rocketmq/broker.conf:/etc/rocketmq/broker.conf:ro
+    depends_on:
+      - rocketmq-namesrv
